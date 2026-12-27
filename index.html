@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gold Bot dashboard</title>
+<meta name="description" content="Choose order block settings for the Gold Bot TradingView indicator, see how they did in long tests, and copy them to your chart.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8b931" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#4a3806" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Gold Bot">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--gold:light-dark(#e8b931,#4a3806);--goldink:light-dark(#1e1804,#f7e7b4);--bg:light-dark(#ffffff,#17140b);--ink:light-dark(#1e1a10,#f1ecdd);--soft:light-dark(#645d4b,#b5ad98);--line:light-dark(#d9d3c2,#3d3725);--field:light-dark(#f6f2e6,#231f13);--buy:light-dark(#2456e6,#7d9dff);--sell:light-dark(#b84c06,#ff9a54);--win:light-dark(#087a67,#3cc4ab);--loss:light-dark(#c4263a,#ff7583);--paper:light-dark(#ffffff,#1d190e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(116px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+.in{max-width:1180px;margin:auto;padding-inline:20px}
+header{background:var(--gold);color:var(--goldink);padding-block:calc(26px + env(safe-area-inset-top)) 28px}
+h1{font-size:clamp(2rem,5vw,2.9rem);font-weight:800;font-stretch:122%;line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
+h2{font-size:1.375rem;letter-spacing:-.01em;font-weight:750;font-stretch:112%;line-height:1.2;margin:0 0 14px}
+p{margin:0;max-width:66ch}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;font-weight:650;margin-bottom:8px}
+.pick{display:flex;flex-wrap:wrap;gap:14px 28px}
+.seg{position:relative;display:flex;border:1.5px solid currentColor;border-radius:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.seg label,.ov span{position:relative;flex:1 1 auto;display:grid;place-items:center;min-height:46px;padding:0 16px;font-weight:650;cursor:pointer;white-space:nowrap}
+.seg label{border-radius:10px}.seg label:active:not(:has(:checked)){background:color-mix(in srgb,currentColor 14%,transparent)}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.ov{position:absolute;inset:0;display:flex;pointer-events:none;background:var(--ink);color:var(--bg);clip-path:inset(0 100% 0 0)}
+header .ov{background:var(--goldink);color:var(--gold)}
+.seg:has(:focus-visible),.sw:has(:focus-visible),button:focus-visible,a:focus-visible{outline:3px solid var(--buy);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px 48px;padding-block:32px}
+figure{margin:0}figure svg{display:block;width:100%;height:340px;background:var(--paper);border:1px solid var(--line);border-radius:4px}
+figcaption{color:var(--soft);font-size:14px;margin-top:8px}
+svg text{font:600 13px Archivo,Arial,sans-serif}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:52px;border-bottom:1px solid var(--line);cursor:pointer}
+.sw small{display:block;color:var(--soft);font-size:14px;line-height:1.35}
+.sw span{padding-block:9px}
+.sw input{--k:0;appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:color-mix(in srgb,var(--win) calc(var(--k)*100%),var(--line));margin:0;position:relative;cursor:pointer;touch-action:pan-y}
+.sw input::before{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;border-radius:13px;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.28);transform:translateX(calc(var(--k)*20px))}
+.sw:active span{opacity:.7}
+.num{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line)}
+.num div{display:flex;align-items:center;flex:none}.num b{width:44px;text-align:center;font-variant-numeric:tabular-nums}
+button,.go{font:650 16px Archivo,Arial,sans-serif;min-height:46px;border-radius:12px;touch-action:manipulation;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .15s;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;padding:0 16px;text-decoration:none;display:inline-grid;place-items:center}
+.num button{width:44px;padding:0;font-size:20px}button:disabled{opacity:.35;cursor:default}button:active:not(:disabled),.go:active{transform:scale(.96);opacity:.8;transition-duration:.06s}
+.gap{margin-block:22px}.res{grid-column:1/-1;border-top:1px solid var(--line);padding-top:28px}
+.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 48px}
+.big{letter-spacing:-.015em;font-size:clamp(1.5rem,3.2vw,2rem);font-weight:750;font-stretch:112%;line-height:1.15;margin-bottom:16px}
+.bar{position:relative;height:26px;background:var(--field);border-radius:4px;margin:34px 0 8px}
+.bar i{position:absolute;inset:0;background:var(--ink)}
+.bar u{position:absolute;top:-8px;bottom:-8px;width:3px;margin-left:-1px;background:var(--loss);text-decoration:none}
+.bar em{position:absolute;bottom:calc(100% + 10px);font:600 14px Archivo,Arial;transform:translateX(-20%);white-space:nowrap}
+.note{color:var(--soft);font-size:15px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);font-size:15px}th{font-weight:600;color:var(--soft)}th:first-child,td:first-child{text-align:left}tr.on td{background:var(--field);font-weight:700}
+.pos{color:var(--win)}.neg{color:var(--loss)}
+ol{margin:0;padding-left:1.3em;max-width:66ch}li{margin-bottom:8px}
+.dock{position:fixed;inset:auto 0 0;z-index:5;pointer-events:none;padding:28px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 78%)}
+.dock .in{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 20px;border-radius:22px;background:color-mix(in srgb,var(--paper) 68%,transparent);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),0 10px 34px rgb(0 0 0/.2)}
+.dock code{flex:1;font:600 .875rem/1.35 Archivo,system-ui,sans-serif;letter-spacing:.01em;color:var(--ink);user-select:all;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock button{background:var(--ink);color:var(--bg);min-width:150px}
+@media(min-width:861px){.live>div{position:sticky;top:24px}}
+@media(max-width:860px){main,.top{grid-template-columns:minmax(0,1fr)}figure svg{height:270px}.dock code{display:none}.dock .in{padding-left:10px}.dock button,.dock .go{flex:1;min-width:0;padding:0 8px}}
+@media(max-width:480px){.in{padding-inline:16px}.pick .seg{width:100%}.pick fieldset{flex:1 1 100%}.seg label,.ov span{padding:0 8px}th,td{padding-inline:3px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){button:active:not(:disabled),.go:active{transform:none}}
+@media(prefers-reduced-transparency:reduce){.dock .in{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-contrast:more){.dock .in{background:var(--paper);box-shadow:0 0 0 2px var(--ink)}.sw input{outline:1.5px solid var(--ink)}}
+@media(forced-colors:active){.seg label:has(:checked){outline:3px solid Highlight}}
+</style></head><body>
+<header><div class="in"><h1>Gold Bot</h1><div class="pick">
+<fieldset><legend>Market</legend><div class="seg" id="mk"></div></fieldset>
+<fieldset><legend>Chart</legend><div class="seg" id="tf"></div></fieldset></div></div></header>
+<main class="in">
+<section class="live"><div><h2>What the bot will draw</h2><figure><svg id="pic" role="img" aria-label="Example chart that follows your settings"></svg><figcaption>A drawn example, not live prices. Live zones are on your TradingView chart.</figcaption></figure></div></section>
+<section><h2>Bot settings</h2>
+<fieldset><legend>Trade direction</legend><div class="seg" id="side"></div></fieldset>
+<fieldset class="gap"><legend>Target, for each 1 risked</legend><div class="seg" id="target"></div></fieldset>
+<div id="sws"></div><div id="nums"></div>
+<p style="margin-top:16px"><button id="reset">Reset settings</button></p></section>
+<section class="res"><h2>How these settings did in long tests</h2><div class="top"><div id="verdict" aria-live="polite"></div><div><table><thead><tr><th>Market</th><th>Chart</th><th>Trades</th><th>Won</th><th>Result</th></tr></thead><tbody id="all"></tbody></table></div></div>
+<p class="note" style="margin-top:20px">Results are after trading costs. R is the amount risked on one trade. These tests cover 144 combinations of settings, so three or four would look good by luck alone. Choosing the best one here does not mean it will keep working.</p></section>
+<section class="res"><h2>Send the settings to TradingView</h2><ol><li>Press Copy settings.</li><li>On your chart, double-click the name Gold Bot to open its settings. On a phone, tap the name, then the settings icon.</li><li>Paste into Settings code, then press Ok. The panel on the chart will say "From the dashboard".</li></ol><p class="note" style="margin-top:12px">TradingView has no way for another page to change a chart for you, so each change needs this paste. The market and chart buttons are used by Open chart. The bot draws and sends alerts only. It never places trades.</p></section>
+</main>
+<div class="dock"><div class="in"><code id="code"></code><a class="go" id="open" target="_blank" rel="noopener">Open chart</a><button id="copy">Copy settings</button></div></div>
+<script>{
+const DATA={"gold":{"from":"Oct 2011","to":"Jan 2024","r":{"60|1|both|2":[537,185,-16.2,-0.1,-16.1,-0.151],"60|1|both|3":[489,134,16.3,12.1,4.3,-0.125],"60|1|both|4":[461,105,31.9,24.0,7.9,-0.123],"60|1|buys|2":[282,92,-23.0,-10.8,-12.1,-0.246],"60|1|buys|3":[269,74,11.0,2.8,8.2,-0.173],"60|1|buys|4":[253,55,7.2,-3.8,11.1,-0.226],"60|1|sells|2":[278,97,-8.0,5.9,-13.9,-0.2],"60|1|sells|3":[255,66,-10.4,5.8,-16.2,-0.258],"60|1|sells|4":[250,56,9.9,26.9,-17.0,-0.222],"60|0|both|2":[864,278,-83.1,-41.0,-42.1,-0.19],"60|0|both|3":[723,185,-27.8,-18.5,-9.3,-0.166],"60|0|both|4":[656,137,-14.4,-0.6,-13.9,-0.178],"60|0|buys|2":[502,157,-60.4,-37.2,-23.1,-0.242],"60|0|buys|3":[449,114,-18.9,-24.4,5.5,-0.204],"60|0|buys|4":[408,81,-26.1,-36.7,10.6,-0.258],"60|0|sells|2":[511,168,-43.3,-8.5,-34.8,-0.208],"60|0|sells|3":[469,120,-22.7,7.7,-30.4,-0.207],"60|0|sells|4":[455,100,10.3,35.2,-24.9,-0.169],"240|1|both|2":[126,44,2.2,-2.7,4.9,-0.233],"240|1|both|3":[117,34,15.5,-0.4,15.9,-0.198],"240|1|both|4":[114,27,17.6,3.6,14.0,-0.238],"240|1|buys|2":[68,24,2.1,-8.7,10.8,-0.312],"240|1|buys|3":[63,19,11.2,-11.6,22.8,-0.278],"240|1|buys|4":[61,15,12.3,-7.6,19.9,-0.343],"240|1|sells|2":[59,21,2.1,8.0,-5.9,-0.335],"240|1|sells|3":[55,16,7.2,14.1,-6.9,-0.354],"240|1|sells|4":[54,13,9.2,15.1,-5.9,-0.405],"240|0|both|2":[225,80,8.1,10.1,-2.0,-0.152],"240|0|both|3":[185,44,-14.5,6.6,-21.0,-0.325],"240|0|both|4":[166,27,-35.9,-6.1,-29.8,-0.498],"240|0|buys|2":[142,50,3.9,4.3,-0.4,-0.209],"240|0|buys|3":[131,38,17.2,3.6,13.6,-0.181],"240|0|buys|4":[122,28,14.6,7.7,6.9,-0.255],"240|0|sells|2":[120,43,5.1,9.3,-4.2,-0.217],"240|0|sells|3":[105,27,-0.2,15.4,-15.7,-0.339],"240|0|sells|4":[99,19,-7.0,15.5,-22.5,-0.462]}},"btc":{"from":"Jan 2013","to":"Nov 2026","r":{"60|1|both|2":[831,265,-118.7,-10.9,-107.8,-0.238],"60|1|both|3":[749,184,-86.3,11.0,-97.3,-0.239],"60|1|both|4":[711,147,-45.4,30.6,-76.1,-0.213],"60|1|buys|2":[481,160,-51.8,1.2,-53.0,-0.235],"60|1|buys|3":[446,122,-4.8,26.8,-31.6,-0.177],"60|1|buys|4":[422,95,8.9,44.6,-35.7,-0.179],"60|1|sells|2":[371,113,-66.4,-13.7,-52.7,-0.32],"60|1|sells|3":[345,75,-75.8,-9.1,-66.6,-0.394],"60|1|sells|4":[337,61,-62.2,-5.9,-56.4,-0.39],"60|0|both|2":[1337,428,-180.3,4.2,-184.5,-0.21],"60|0|both|3":[1104,263,-155.3,16.7,-172.0,-0.241],"60|0|both|4":[949,187,-102.3,15.9,-118.2,-0.235],"60|0|buys|2":[816,270,-88.1,-3.0,-85.0,-0.205],"60|0|buys|3":[727,189,-43.8,20.7,-64.4,-0.188],"60|0|buys|4":[657,142,-13.0,32.9,-45.9,-0.178],"60|0|sells|2":[762,233,-136.7,-30.9,-105.8,-0.278],"60|0|sells|3":[699,162,-116.0,-18.4,-97.5,-0.291],"60|0|sells|4":[651,126,-81.3,-20.0,-61.3,-0.277],"240|1|both|2":[208,65,-23.4,7.9,-31.3,-0.301],"240|1|both|3":[204,52,-6.3,23.0,-29.3,-0.271],"240|1|both|4":[197,46,23.1,38.2,-15.1,-0.179],"240|1|buys|2":[124,41,-7.5,13.2,-20.8,-0.309],"240|1|buys|3":[123,34,6.5,25.3,-18.9,-0.265],"240|1|buys|4":[121,30,22.6,34.3,-11.8,-0.2],"240|1|sells|2":[84,24,-15.9,-5.4,-10.5,-0.48],"240|1|sells|3":[82,18,-13.8,-2.4,-11.5,-0.528],"240|1|sells|4":[78,16,-1.6,2.7,-4.4,-0.47],"240|0|both|2":[360,102,-70.4,-24.4,-46.1,-0.336],"240|0|both|3":[329,79,-28.0,-1.9,-26.1,-0.27],"240|0|both|4":[301,57,-29.4,-12.2,-17.1,-0.319],"240|0|buys|2":[206,66,-18.6,-3.1,-15.5,-0.282],"240|0|buys|3":[196,51,-2.1,11.0,-13.1,-0.258],"240|0|buys|4":[191,41,4.1,10.1,-6.0,-0.271],"240|0|sells|2":[198,51,-53.7,-20.5,-33.2,-0.455],"240|0|sells|3":[189,41,-33.4,-9.4,-23.9,-0.412],"240|0|sells|4":[175,32,-22.5,-4.2,-18.3,-0.416]}},"nq":{"from":"Jan 2015","to":"Jul 2025","r":{"60|1|both|2":[510,178,19.3,16.1,3.2,-0.086],"60|1|both|3":[470,133,57.5,38.2,19.4,-0.041],"60|1|both|4":[428,89,12.2,28.7,-16.5,-0.164],"60|1|buys|2":[286,102,17.4,19.6,-2.2,-0.106],"60|1|buys|3":[267,74,26.5,15.6,10.9,-0.116],"60|1|buys|4":[251,52,6.0,13.1,-7.0,-0.227],"60|1|sells|2":[233,80,4.9,2.5,2.4,-0.163],"60|1|sells|3":[223,63,26.8,21.4,5.4,-0.117],"60|1|sells|4":[211,42,-3.1,11.4,-14.6,-0.285],"60|0|both|2":[825,294,48.5,10.7,37.8,-0.039],"60|0|both|3":[724,202,75.9,23.9,52.0,-0.026],"60|0|both|4":[660,142,41.8,27.7,14.2,-0.094],"60|0|buys|2":[500,174,16.8,15.9,0.8,-0.092],"60|0|buys|3":[462,125,33.1,22.0,11.0,-0.091],"60|0|buys|4":[426,95,43.7,20.6,23.2,-0.096],"60|0|sells|2":[470,164,16.3,-2.1,18.4,-0.095],"60|0|sells|3":[434,123,52.3,19.1,33.3,-0.05],"60|0|sells|4":[410,83,-0.5,6.2,-6.7,-0.196],"240|1|both|2":[139,48,4.2,-10.3,14.5,-0.208],"240|1|both|3":[124,35,15.3,-5.3,20.5,-0.195],"240|1|both|4":[119,28,20.3,-3.2,23.6,-0.212],"240|1|buys|2":[93,35,11.4,-1.2,12.6,-0.175],"240|1|buys|3":[84,28,27.4,8.8,18.6,-0.08],"240|1|buys|4":[79,23,35.4,13.8,21.6,-0.056],"240|1|sells|2":[47,13,-8.1,-9.1,0.9,-0.561],"240|1|sells|3":[43,7,-15.1,-14.1,-1.1,-0.799],"240|1|sells|4":[44,5,-19.1,-18.1,-1.1,-0.909],"240|0|both|2":[222,74,-1.1,-14.5,13.4,-0.191],"240|0|both|3":[198,59,36.9,11.6,25.3,-0.07],"240|0|both|4":[185,45,38.9,-1.4,40.3,-0.1],"240|0|buys|2":[142,60,37.3,10.7,26.5,0.017],"240|0|buys|3":[126,48,65.3,24.8,40.6,0.178],"240|0|buys|4":[117,38,72.4,18.8,53.6,0.192],"240|0|sells|2":[116,30,-26.5,-14.3,-12.2,-0.468],"240|0|sells|3":[108,21,-24.6,-13.3,-11.4,-0.528],"240|0|sells|4":[109,13,-44.6,-28.3,-16.4,-0.715]}},"us":{"from":"Jan 2009","to":"Dec 2026","r":{"60|1|both|2":[880,311,34.2,20.9,13.3,-0.056],"60|1|both|3":[814,215,27.7,47.6,-19.9,-0.087],"60|1|both|4":[750,158,24.4,45.5,-21.1,-0.114],"60|1|buys|2":[492,169,3.5,1.5,2.1,-0.119],"60|1|buys|3":[460,128,40.5,27.9,12.6,-0.076],"60|1|buys|4":[420,95,45.4,38.6,6.8,-0.092],"60|1|sells|2":[409,150,33.2,22.1,11.0,-0.059],"60|1|sells|3":[388,99,0.5,20.3,-19.8,-0.173],"60|1|sells|4":[370,76,2.8,9.4,-6.7,-0.199],"60|0|both|2":[1430,519,91.3,54.9,36.3,-0.011],"60|0|both|3":[1239,333,60.1,46.8,13.3,-0.051],"60|0|both|4":[1018,225,79.3,38.1,41.1,-0.05],"60|0|buys|2":[865,321,80.2,35.0,45.2,-0.004],"60|0|buys|3":[776,219,79.9,51.9,28.0,-0.024],"60|0|buys|4":[652,150,80.5,49.8,30.7,-0.039],"60|0|sells|2":[835,286,-0.1,-5.9,5.8,-0.098],"60|0|sells|3":[782,191,-40.1,-11.5,-28.6,-0.172],"60|0|sells|4":[731,147,-17.6,-8.2,-9.4,-0.17],"240|1|both|2":[220,64,-30.3,-15.0,-15.3,-0.318],"240|1|both|3":[213,48,-23.3,-2.0,-21.3,-0.334],"240|1|both|4":[195,35,-22.1,2.1,-24.2,-0.383],"240|1|buys|2":[133,44,-2.7,-1.7,-1.0,-0.261],"240|1|buys|3":[127,34,7.4,9.4,-2.0,-0.251],"240|1|buys|4":[117,24,1.5,7.4,-5.9,-0.355],"240|1|sells|2":[88,20,-28.7,-13.3,-15.3,-0.59],"240|1|sells|3":[87,14,-31.7,-11.3,-20.4,-0.675],"240|1|sells|4":[83,11,-28.7,-7.3,-21.3,-0.712],"240|0|both|2":[362,121,-2.4,-13.7,11.4,-0.152],"240|0|both|3":[301,79,12.2,-8.3,20.4,-0.159],"240|0|both|4":[288,53,-25.7,-27.4,1.7,-0.313],"240|0|buys|2":[213,73,3.7,-1.0,4.7,-0.174],"240|0|buys|3":[181,53,29.3,11.3,18.0,-0.104],"240|0|buys|4":[150,35,23.6,13.4,10.2,-0.182],"240|0|sells|2":[211,62,-26.9,-12.0,-14.9,-0.312],"240|0|sells|3":[201,43,-30.8,-18.9,-11.9,-0.381],"240|0|sells|4":[194,31,-40.8,-21.9,-18.9,-0.469]}}};
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)'),live=new Set();let raf=0,last=0;
+// One spring per moving value. A new target keeps the current position and speed, so motion can be redirected at any time.
+class Spring{constructor(paint){this.x=this.t=this.v=0;this.z=1;this.paint=paint;this.set=false}
+jump(x){this.x=this.t=x;this.v=0;this.set=true;live.delete(this);this.paint()}
+to(t,v,z=1){if(!this.set||calm.matches||document.hidden)return this.jump(t);if(v===undefined&&t===this.t)return;this.t=t;this.z=z;if(v!==undefined)this.v=v;live.add(this);if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}}
+function tick(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000)),n=Math.max(1,Math.ceil(dt*500)),h=dt/n,w=2*Math.PI/.35,paints=new Set();last=now;
+for(const p of live){for(let i=0;i<n;i++){p.v+=(-w*w*(p.x-p.t)-2*p.z*w*p.v)*h;p.x+=p.v*h}if(Math.abs(p.x-p.t)<p.eps&&Math.abs(p.v)<p.eps*20){p.x=p.t;p.v=0;live.delete(p)}paints.add(p.paint)}
+paints.forEach(f=>f());raf=live.size?requestAnimationFrame(tick):0}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const p of [...live])p.jump(p.t)});
+const spring=(paint,eps=.002)=>Object.assign(new Spring(paint),{eps}),project=v=>v/1000*.99/(1-.99);
+// Drag with the pointer from where it was grabbed, then hand its speed to the spring. Taps stay native clicks.
+function drag(el,can,start,move,end){let d=null,block=0;el.addEventListener('pointerdown',e=>{if(e.button||!can(e))return;d={x:e.clientX,id:e.pointerId,on:false,h:[]}});
+el.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;d.h.push([e.clientX,e.timeStamp]);d.h=d.h.slice(-6);if(!d.on){if(Math.abs(e.clientX-d.x)<6)return;d.on=true;d.x=e.clientX;el.setPointerCapture(e.pointerId);start()}move(e.clientX-d.x)});
+const fin=e=>{if(!d||e.pointerId!==d.id)return;const q=d;d=null;if(!q.on)return;block=performance.now()+80;const r=q.h.filter(p=>e.timeStamp-p[1]<100),a=r[0],b=r[r.length-1];end(r.length>1&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1])*1000:0,e.type==='pointercancel')};
+el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);el.addEventListener('click',e=>{if(performance.now()<block){e.preventDefault();e.stopPropagation()}},true)}
+document.addEventListener('touchstart',()=>{},{passive:true});
+const MK={gold:['Gold','OANDA:XAUUSD'],btc:['Bitcoin','BITSTAMP:BTCUSD'],nq:['Nasdaq','OANDA:NAS100USD'],us:['US30','OANDA:US30USD']},TF={60:'1 hour',240:'4 hours'};
+const BASE={mk:'gold',tf:'240',side:'0',target:'3',zones:1,trend:1,setup:1,structure:1,old:0,max:2,breaks:6,far:10};
+const SW=[['trend','Follow the bigger trend','Hide zones that go against it'],['zones','Order blocks and combo zones',''],['structure','Market structure','BOS and CHoCH marks'],['setup','Entry, stop and target','Drawn after price bounces from a zone'],['old','Old structure','Bias, buy and sell zones. Built for gold on 4 hours']];
+const NUM=[['max','Zones on each side',1,5,1],['breaks','Structure breaks to show',1,15,1],['far','Zone distance, in average candles',5,100,5]];
+const SIDE={both:'0',buys:'1',sells:'-1'},side=()=>s.side==='1'?'buys':s.side==='-1'?'sells':'both';
+let s={...BASE};try{const o=JSON.parse(localStorage.getItem('goldbot')||'{}');for(const k in BASE)if(typeof o[k]===typeof BASE[k])s[k]=o[k]}catch{}
+const OPT={mk:Object.entries(MK).map(([k,v])=>[k,v[0]]),tf:Object.entries(TF),side:[['0','Both'],['1','Buys only'],['-1','Sells only']],target:[['2','1 to 2'],['3','1 to 3'],['4','1 to 4']]};
+for(const g in OPT){if(!OPT[g].some(o=>o[0]===s[g]))s[g]=BASE[g];$(g).innerHTML=OPT[g].map(([v,t])=>`<label><input type="radio" name="${g}" id="${g}-${v}" value="${v}">${t}</label>`).join('')+`<div class="ov" aria-hidden="true">${OPT[g].map(o=>`<span>${o[1]}</span>`).join('')}</div>`;$(g).addEventListener('change',e=>{s[g]=e.target.value;draw()})}
+$('sws').innerHTML=SW.map(([k,t,d])=>`<label class="sw"><span>${t}${d?`<small>${d}</small>`:''}</span><input type="checkbox" role="switch" id="s-${k}"></label>`).join('');
+for(const [k] of SW)$('s-'+k).addEventListener('change',e=>{s[k]=e.target.checked?1:0;draw()});
+$('nums').innerHTML=NUM.map(([k,t])=>`<div class="num"><span>${t}</span><div><button id="${k}-dn" aria-label="Lower: ${t}">&minus;</button><b id="${k}-v" aria-live="polite"></b><button id="${k}-up" aria-label="Raise: ${t}">+</button></div></div>`).join('');
+for(const [k,,lo,hi,st] of NUM){$(k+'-dn').onclick=()=>{s[k]=Math.max(lo,s[k]-st);draw()};$(k+'-up').onclick=()=>{s[k]=Math.min(hi,s[k]+st);draw()}}
+// Pickers: the filled part is a second copy of the labels, revealed by a moving window
+const SEG={};for(const g in OPT){const el=$(g),ov=el.querySelector('.ov'),paint=()=>{ov.style.clipPath=`inset(3px ${ov.offsetWidth-q.x.x-q.w.x+3}px 3px ${q.x.x+3}px round 9px)`},q=SEG[g]={x:spring(paint,.1),w:spring(paint,.1),drag:false};
+q.at=v=>{const l=$(g+'-'+v).parentElement;return[l.offsetLeft,l.offsetWidth]};
+q.go=(jump,v,z)=>{const [x,w]=q.at(s[g]);if(jump){q.x.jump(x);q.w.jump(w)}else{q.x.to(x,v,z);q.w.to(w)}};
+let from=0;drag(el,e=>{const x=e.clientX-ov.getBoundingClientRect().left;return x>=q.x.x&&x<=q.x.x+q.w.x},()=>{from=q.x.x;q.drag=true;live.delete(q.x)},dx=>{const max=ov.offsetWidth-q.w.x,x=from+dx,rb=o=>o*60*.55/(60+.55*Math.abs(o));q.x.x=x<0?rb(x):x>max?max+rb(x-max):x;q.x.v=0;paint()},(v,cancel)=>{q.drag=false;if(!cancel){const c=q.x.x+q.w.x/2+project(v);s[g]=OPT[g].map(o=>{const [x,w]=q.at(o[0]);return[Math.abs(x+w/2-c),o[0]]}).sort((a,b)=>a[0]-b[0])[0][1]}q.x.t=NaN;q.go(false,v,Math.abs(v)>200?.8:1);draw()});
+new ResizeObserver(()=>{if(!q.drag&&!live.has(q.x))q.go(true)}).observe(el);for(const l of el.querySelectorAll('label'))new ResizeObserver(()=>{if(!q.drag&&!live.has(q.x))q.go(true)}).observe(l)}
+const KN={};for(const [k] of SW){const el=$('s-'+k),p=KN[k]=spring(()=>el.style.setProperty('--k',p.x));let from=0;drag(el,()=>true,()=>{from=p.x;live.delete(p)},dx=>{p.x=Math.min(1,Math.max(0,from+dx/20));p.v=0;p.paint()},(v,cancel)=>{if(!cancel)s[k]=p.x+project(v)/20>.5?1:0;p.t=NaN;p.to(s[k],Math.max(-12,Math.min(12,v/20)));draw()})}
+const paintPic=()=>pic(),A={T:spring(paintPic),flip:spring(paintPic),zones:spring(paintPic),structure:spring(paintPic),setup:spring(paintPic)};
+const paintBar=()=>{const i=$('won');if(i)i.style.clipPath=`inset(0 ${100-W.x}% 0 0 round 4px)`},W=spring(paintBar,.05);
+const code=()=>`GB1 zones=${s.zones} trend=${s.trend} setup=${s.setup} structure=${s.structure} breaks=${s.breaks} max=${s.max} far=${s.far} side=${s.side} target=${s.target} old=${s.old}`;
+const R=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1)+'R',cls=x=>x>0?'pos':x<0?'neg':'';
+const C=[[40,44,38,43],[43,50,42,49],[49,56,48,54],[54,60,53,57],[57,58,50,51],[51,52,44,45],[45,46,38,40],[40,41,33,35],[35,52,34.5,51],[51,58,47,57],[57,66,55,65],[65,71,63,69],[69,73,66,67],[67,68,59,60],[60,61,51,53],[53,54,44,46],[45.5,50,42,49],[49,55,48,53]];
+function pic(){const v=$('pic'),W=v.clientWidth||600,H=v.clientHeight||340,m=A.flip.x,sell=m>.5,T=A.T.x,hi=49+14*T+6,lo=28,pad=12,narrow=W<480,xw=(W-pad*2)/(narrow?28:29),X=i=>pad+i*xw,raw=p=>pad+(hi-p)/(hi-lo)*(H-pad*2),Y=p=>raw(p)*(1-m)+(H-raw(p))*m,c=sell?'var(--sell)':'var(--buy)';
+const box=(a,b,p,q,f,o,e='')=>`<rect x="${X(a)}" y="${Math.min(Y(p),Y(q))}" width="${X(b)-X(a)}" height="${Math.abs(Y(p)-Y(q))}" fill="${f}" fill-opacity="${o}" ${e}/>`,txt=(x,y,t,f,a='start')=>`<text x="${x}" y="${y}" fill="${f}" text-anchor="${a}">${t}</text>`;let h='';
+const fade=(k,f)=>{if(A[k].x>.004){h+=`<g opacity="${Math.min(1,A[k].x)}">`;f();h+='</g>'}};
+fade('zones',()=>{h+=box(7,17.6,47,40,c,.16)+box(7,17.6,40,35,c,.42);h+=txt(X(9.6),(Y(47)+Y(40))/2+4.5,'Combo zone',c)+txt(X(9.6),(Y(40)+Y(35))/2+4.5,'Order block',c)});
+fade('structure',()=>{h+=`<path d="M${X(3.5)} ${Y(60)}H${X(10.5)}" stroke="${c}" stroke-width="2"/>`+txt(X(9.9),Y(60)+(sell?19:-8),'Break of structure',c,'end')});
+fade('setup',()=>{h+=box(17,24,49,35,'var(--loss)',.2)+box(17,24,49,49+14*T,'var(--win)',.18)+`<path d="M${X(17)} ${Y(49)}H${X(24)}" stroke="var(--ink)" stroke-width="2.5"/>`;const l=X(24)+7;h+=txt(l,Y(49)+5,sell?'Sell':'Buy','var(--ink)')+txt(l,Y(35)+(sell?12:0),'Stop','var(--loss)')+txt(l,Y(49+14*T)+(sell?0:10),narrow?'Target':'Target 1 to '+s.target,'var(--win)')});
+C.forEach(([o,a,b,e],i)=>{const up=(e>o)!==sell,f=up?'var(--win)':'var(--loss)',x=X(i+.5);h+=`<path d="M${x} ${Y(a)}V${Y(b)}" stroke="${f}" stroke-width="1.5"/><rect x="${x-xw*.33}" y="${Math.min(Y(o),Y(e))}" width="${xw*.66}" height="${Math.max(2,Math.abs(Y(o)-Y(e)))}" fill="${f}"/>`});
+fade('zones',()=>{h+=`<circle cx="${X(16.5)}" cy="${Y(39)}" r="5" fill="${c}" stroke="var(--paper)" stroke-width="2"/>`});v.innerHTML=h}
+function draw(){for(const g in OPT)$(g+'-'+s[g]).checked=true;for(const [k] of SW)$('s-'+k).checked=!!s[k];for(const [k,,lo,hi] of NUM){$(k+'-v').textContent=s[k];$(k+'-dn').disabled=s[k]<=lo;$(k+'-up').disabled=s[k]>=hi}
+$('code').textContent=code();$('open').href=`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(MK[s.mk][1])}&interval=${s.tf}`;$('copy').textContent='Copy settings';for(const g in SEG)if(!SEG[g].drag)SEG[g].go(false);for(const [k] of SW)KN[k].to(s[k]);A.T.to(+s.target);A.flip.to(s.side==='-1'?1:0);for(const k of ['zones','structure','setup'])A[k].to(s[k]);
+const key=t=>`${t}|${s.trend}|${side()}|${s.target}`,d=DATA[s.mk],nm=`${MK[s.mk][0]}, ${TF[s.tf]}`;
+{const [n,w,tot,a,b,ci]=d.r[key(s.tf)],p=100*w/n,need=100/(1+ +s.target),ok=a>0&&b>0&&ci>0;
+const say=ok?'It made money in both halves of the test. It is also one of 144 combinations tried, so luck could explain it.':tot<=0?'These settings lost money.':a>0&&b>0?'Both halves made money, but the result is small enough to be luck.':'It lost money in one half of the test, so the profit is not reliable.';
+$('verdict').innerHTML=`<p class="big">${nm}: won ${p.toFixed(0)}% of ${n.toLocaleString('en')} trades, ${R(tot)}</p><div class="bar"><i id="won"></i><u style="left:${need}%"></u><em style="left:${need}%">${need.toFixed(0)}% needed to break even</em></div><p style="margin-top:16px">${say}</p><p class="note" style="margin-top:8px">First half <b class="${cls(a)}">${R(a)}</b>, second half <b class="${cls(b)}">${R(b)}</b>. Prices from ${d.from} to ${d.to}.</p>`;W.to(p);paintBar()}
+$('all').innerHTML=Object.keys(MK).flatMap(m=>['60','240'].map(t=>{const [n,w,tot]=DATA[m].r[key(t)];return`<tr class="${m===s.mk&&t===s.tf?'on':''}"><td>${MK[m][0]}</td><td>${t==='60'?'1h':'4h'}</td><td>${n}</td><td>${(100*w/n).toFixed(0)}%</td><td class="${cls(tot)}">${R(tot)}</td></tr>`})).join('');
+try{localStorage.setItem('goldbot',JSON.stringify(s))}catch{}}
+$('reset').onclick=()=>{s={...BASE,mk:s.mk,tf:s.tf};draw()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$('copy').textContent='Copied'}catch{const c=$('code');c.style.cssText='display:block;white-space:normal';getSelection().selectAllChildren(c);$('copy').textContent='Copy the text shown'}};
+draw();new ResizeObserver(pic).observe($('pic'));
+}</script></body></html>
