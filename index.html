@@ -49,6 +49,8 @@ button,.go{font:650 16px Archivo,Arial,sans-serif;min-height:46px;border-radius:
 .bar i{position:absolute;inset:0;background:var(--ink)}
 .bar u{position:absolute;top:-8px;bottom:-8px;width:3px;margin-left:-1px;background:var(--loss);text-decoration:none}
 .bar em{position:absolute;bottom:calc(100% + 10px);font:600 14px Archivo,Arial;transform:translateX(-20%);white-space:nowrap}
+.now{grid-column:1/-1;padding-bottom:28px;border-bottom:1px solid var(--line)}.now .big{margin-bottom:8px}
+.now details{margin-top:14px;max-width:560px}.now summary{display:inline-flex;align-items:center;min-height:44px;font-weight:650;cursor:pointer;border-radius:6px;text-decoration:underline;text-underline-offset:4px}.now summary:active{opacity:.6}.now summary:focus-visible{outline:3px solid var(--buy);outline-offset:2px}
 .note{color:var(--soft);font-size:15px}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);font-size:15px}th{font-weight:600;color:var(--soft)}th:first-child,td:first-child{text-align:left}tr.on td{background:var(--field);font-weight:700}
 .pos{color:var(--win)}.neg{color:var(--loss)}
@@ -69,6 +71,8 @@ ol{margin:0;padding-left:1.3em;max-width:66ch}li{margin-bottom:8px}
 <fieldset><legend>Market</legend><div class="seg" id="mk"></div></fieldset>
 <fieldset><legend>Chart</legend><div class="seg" id="tf"></div></fieldset></div></div></header>
 <main class="in">
+<section class="now"><h2>On the TradingView chart</h2><div id="now" aria-live="polite"><p class="note">Loading the latest record.</p></div>
+<details id="nowall" hidden><summary>See all markets</summary><table><thead><tr><th>Market</th><th>Chart</th><th>Won</th><th>Lost</th><th>Win rate</th><th>Result</th></tr></thead><tbody id="nowrows"></tbody></table></details></section>
 <section class="live"><div><h2>What the bot will draw</h2><figure><svg id="pic" role="img" aria-label="Example chart that follows your settings"></svg><figcaption>A drawn example, not live prices. Live zones are on your TradingView chart.</figcaption></figure></div></section>
 <section><h2>Bot settings</h2>
 <fieldset><legend>Trade direction</legend><div class="seg" id="side"></div></fieldset>
@@ -76,7 +80,7 @@ ol{margin:0;padding-left:1.3em;max-width:66ch}li{margin-bottom:8px}
 <div id="sws"></div><div id="nums"></div>
 <p style="margin-top:16px"><button id="reset">Reset settings</button></p></section>
 <section class="res"><h2>How these settings did in long tests</h2><div class="top"><div id="verdict" aria-live="polite"></div><div><table><thead><tr><th>Market</th><th>Chart</th><th>Trades</th><th>Won</th><th>Result</th></tr></thead><tbody id="all"></tbody></table></div></div>
-<p class="note" style="margin-top:20px">Results are after trading costs. R is the amount risked on one trade. These tests cover 144 combinations of settings, so three or four would look good by luck alone. Choosing the best one here does not mean it will keep working.</p></section>
+<p class="note" style="margin-top:20px">These are fixed tests on older prices, so they do not change with new trades. Results are after trading costs. R is the amount risked on one trade. These tests cover 144 combinations of settings, so three or four would look good by luck alone. Choosing the best one here does not mean it will keep working.</p></section>
 <section class="res"><h2>Send the settings to TradingView</h2><ol><li>Press Copy settings.</li><li>On your chart, double-click the name Gold Bot to open its settings. On a phone, tap the name, then the settings icon.</li><li>Paste into Settings code, then press Ok. The panel on the chart will say "From the dashboard".</li></ol><p class="note" style="margin-top:12px">TradingView has no way for another page to change a chart for you, so each change needs this paste. The market and chart buttons are used by Open chart. The bot draws and sends alerts only. It never places trades.</p></section>
 </main>
 <div class="dock"><div class="in"><code id="code"></code><a class="go" id="open" target="_blank" rel="noopener">Open chart</a><button id="copy">Copy settings</button></div></div>
@@ -115,7 +119,7 @@ const SEG={};for(const g in OPT){const el=$(g),ov=el.querySelector('.ov'),paint=
 q.at=v=>{const l=$(g+'-'+v).parentElement;return[l.offsetLeft,l.offsetWidth]};
 q.go=(jump,v,z)=>{const [x,w]=q.at(s[g]);if(jump){q.x.jump(x);q.w.jump(w)}else{q.x.to(x,v,z);q.w.to(w)}};
 let from=0;drag(el,e=>{const x=e.clientX-ov.getBoundingClientRect().left;return x>=q.x.x&&x<=q.x.x+q.w.x},()=>{from=q.x.x;q.drag=true;live.delete(q.x)},dx=>{const max=ov.offsetWidth-q.w.x,x=from+dx,rb=o=>o*60*.55/(60+.55*Math.abs(o));q.x.x=x<0?rb(x):x>max?max+rb(x-max):x;q.x.v=0;paint()},(v,cancel)=>{q.drag=false;if(!cancel){const c=q.x.x+q.w.x/2+project(v);s[g]=OPT[g].map(o=>{const [x,w]=q.at(o[0]);return[Math.abs(x+w/2-c),o[0]]}).sort((a,b)=>a[0]-b[0])[0][1]}q.x.t=NaN;q.go(false,v,Math.abs(v)>200?.8:1);draw()});
-new ResizeObserver(()=>{if(!q.drag&&!live.has(q.x))q.go(true)}).observe(el);for(const l of el.querySelectorAll('label'))new ResizeObserver(()=>{if(!q.drag&&!live.has(q.x))q.go(true)}).observe(l)}
+new ResizeObserver(()=>{if(!q.drag)q.go(true)}).observe(el);for(const l of el.querySelectorAll('label'))new ResizeObserver(()=>{if(!q.drag)q.go(true)}).observe(l)}
 const KN={};for(const [k] of SW){const el=$('s-'+k),p=KN[k]=spring(()=>el.style.setProperty('--k',p.x));let from=0;drag(el,()=>true,()=>{from=p.x;live.delete(p)},dx=>{p.x=Math.min(1,Math.max(0,from+dx/20));p.v=0;p.paint()},(v,cancel)=>{if(!cancel)s[k]=p.x+project(v)/20>.5?1:0;p.t=NaN;p.to(s[k],Math.max(-12,Math.min(12,v/20)));draw()})}
 const paintPic=()=>pic(),A={T:spring(paintPic),flip:spring(paintPic),zones:spring(paintPic),structure:spring(paintPic),setup:spring(paintPic)};
 const paintBar=()=>{const i=$('won');if(i)i.style.clipPath=`inset(0 ${100-W.x}% 0 0 round 4px)`},W=spring(paintBar,.05);
@@ -130,7 +134,20 @@ fade('structure',()=>{h+=`<path d="M${X(3.5)} ${Y(60)}H${X(10.5)}" stroke="${c}"
 fade('setup',()=>{h+=box(17,24,49,35,'var(--loss)',.2)+box(17,24,49,49+14*T,'var(--win)',.18)+`<path d="M${X(17)} ${Y(49)}H${X(24)}" stroke="var(--ink)" stroke-width="2.5"/>`;const l=X(24)+7;h+=txt(l,Y(49)+5,sell?'Sell':'Buy','var(--ink)')+txt(l,Y(35)+(sell?12:0),'Stop','var(--loss)')+txt(l,Y(49+14*T)+(sell?0:10),narrow?'Target':'Target 1 to '+s.target,'var(--win)')});
 C.forEach(([o,a,b,e],i)=>{const up=(e>o)!==sell,f=up?'var(--win)':'var(--loss)',x=X(i+.5);h+=`<path d="M${x} ${Y(a)}V${Y(b)}" stroke="${f}" stroke-width="1.5"/><rect x="${x-xw*.33}" y="${Math.min(Y(o),Y(e))}" width="${xw*.66}" height="${Math.max(2,Math.abs(Y(o)-Y(e)))}" fill="${f}"/>`});
 fade('zones',()=>{h+=`<circle cx="${X(16.5)}" cy="${Y(39)}" r="5" fill="${c}" stroke="var(--paper)" stroke-width="2"/>`});v.innerHTML=h}
-function draw(){for(const g in OPT)$(g+'-'+s[g]).checked=true;for(const [k] of SW)$('s-'+k).checked=!!s[k];for(const [k,,lo,hi] of NUM){$(k+'-v').textContent=s[k];$(k+'-dn').disabled=s[k]<=lo;$(k+'-up').disabled=s[k]>=hi}
+// The bot's own record, read from its panel on TradingView. Checked again whenever the page is open.
+let rec=null,recBad=false;
+const ago=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.round(m/60),f=(n,u)=>`${n} ${u}${n===1?'':'s'} ago`;return m<1?'just now':m<60?f(m,'minute'):h<48?f(h,'hour'):f(Math.round(h/24),'day')};
+// Gold, Nasdaq and US30 are shut from Friday 22:00 to Sunday 22:00 UTC, so their record cannot move then
+const openMs=(a,b,mk)=>{if(mk==='btc')return b-a;let t=0;for(let x=a;x<b;x+=9e5){const d=new Date(x),y=d.getUTCDay(),h=d.getUTCHours();if(!(y===6||y===5&&h>=22||y===0&&h<22))t+=9e5}return t};
+function now(){const el=$('now');if(!rec){if(recBad)el.innerHTML='<p>The latest record did not load. Check your connection, then reopen this page.</p>';return}
+const g=rec.settings,c=rec.charts[`${s.mk}|${s.tf}`],r=c=>+g.target*c.won-c.lost,p=c=>c.won+c.lost?Math.round(100*c.won/(c.won+c.lost)):0,RR=x=>R(x).replace('.0R','R'),t=new Date(c.read),late=openMs(+t,Date.now(),s.mk)>+s.tf*6e4;
+const same=+g.trend===s.trend&&g.side===s.side&&g.target===s.target,say=`${({0:'both directions',1:'buys only','-1':'sells only'})[g.side]}, target 1 to ${g.target}, bigger trend ${+g.trend?'on':'off'}`;
+const h=`<p class="big">${MK[s.mk][0]}, ${TF[s.tf]}: ${c.won} won, ${c.lost} lost (${p(c)}%)</p><p><b class="${cls(r(c))}">${RR(r(c))}</b> before costs, since ${c.since}.</p><p class="note" style="margin-top:8px">Read from TradingView ${ago(Date.now()-t)}, on ${t.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}.${late?' A new candle has closed since then, so the chart may have moved on.':''}</p>${same?'':`<p class="note" style="margin-top:8px">This record uses the settings on the chart: ${say}. Your choices below are different, so they do not change it.</p>`}`;
+if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}$('nowall').hidden=false;
+$('nowrows').innerHTML=Object.keys(MK).flatMap(m=>['60','240'].map(t=>{const c=rec.charts[`${m}|${t}`];return`<tr class="${m===s.mk&&t===s.tf?'on':''}"><td>${MK[m][0]}</td><td>${t==='60'?'1h':'4h'}</td><td>${c.won}</td><td>${c.lost}</td><td>${p(c)}%</td><td class="${cls(r(c))}">${RR(r(c))}</td></tr>`})).join('')}
+async function check(){try{const q=await fetch('results.json?'+Date.now(),{cache:'no-store'});if(!q.ok)throw 0;rec=await q.json();recBad=false}catch{recBad=true}now()}
+check();setInterval(()=>{if(!document.hidden)check()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+function draw(){now();for(const g in OPT)$(g+'-'+s[g]).checked=true;for(const [k] of SW)$('s-'+k).checked=!!s[k];for(const [k,,lo,hi] of NUM){$(k+'-v').textContent=s[k];$(k+'-dn').disabled=s[k]<=lo;$(k+'-up').disabled=s[k]>=hi}
 $('code').textContent=code();$('open').href=`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(MK[s.mk][1])}&interval=${s.tf}`;$('copy').textContent='Copy settings';for(const g in SEG)if(!SEG[g].drag)SEG[g].go(false);for(const [k] of SW)KN[k].to(s[k]);A.T.to(+s.target);A.flip.to(s.side==='-1'?1:0);for(const k of ['zones','structure','setup'])A[k].to(s[k]);
 const key=t=>`${t}|${s.trend}|${side()}|${s.target}`,d=DATA[s.mk],nm=`${MK[s.mk][0]}, ${TF[s.tf]}`;
 {const [n,w,tot,a,b,ci]=d.r[key(s.tf)],p=100*w/n,need=100/(1+ +s.target),ok=a>0&&b>0&&ci>0;
