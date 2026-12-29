@@ -82,6 +82,9 @@ ol{margin:0;padding-left:1.3em;max-width:66ch}li{margin-bottom:8px}
 <section class="res"><h2>How these settings did in long tests</h2><div class="top"><div id="verdict" aria-live="polite"></div><div><table><thead><tr><th>Market</th><th>Chart</th><th>Trades</th><th>Won</th><th>Result</th></tr></thead><tbody id="all"></tbody></table></div></div>
 <p class="note" style="margin-top:20px">These are fixed tests on older prices, so they do not change with new trades. Results are after trading costs. R is the amount risked on one trade. These tests cover 144 combinations of settings, so three or four would look good by luck alone. Choosing the best one here does not mean it will keep working.</p></section>
 <section class="res"><h2>Send the settings to TradingView</h2><ol><li>Press Copy settings.</li><li>On your chart, double-click the name Gold Bot to open its settings. On a phone, tap the name, then the settings icon.</li><li>Paste into Settings code, then press Ok. The panel on the chart will say "From the dashboard".</li></ol><p class="note" style="margin-top:12px">TradingView has no way for another page to change a chart for you, so each change needs this paste. The market and chart buttons are used by Open chart. The bot draws and sends alerts only. It never places trades.</p></section>
+<section class="res"><h2>Gold messages on Telegram</h2><p>Get a message when a gold setup appears or closes, the trend changes, or a new zone is drawn. Your Mac checks every 4 hours.</p>
+<p style="margin-top:16px"><a class="go" id="tg" href="goldbot://telegram">Connect Telegram</a></p>
+<p class="note" id="tgnote" role="status" style="margin-top:12px">This opens a private screen on the Mac where Gold Bot's messages are set up. Your Telegram token stays on that Mac and never goes on this page.</p></section>
 </main>
 <div class="dock"><div class="in"><code id="code"></code><a class="go" id="open" target="_blank" rel="noopener">Open chart</a><button id="copy">Copy settings</button></div></div>
 <script>{
@@ -158,4 +161,7 @@ try{localStorage.setItem('goldbot',JSON.stringify(s))}catch{}}
 $('reset').onclick=()=>{s={...BASE,mk:s.mk,tf:s.tf};draw()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(code());$('copy').textContent='Copied'}catch{const c=$('code');c.style.cssText='display:block;white-space:normal';getSelection().selectAllChildren(c);$('copy').textContent='Copy the text shown'}};
 draw();new ResizeObserver(pic).observe($('pic'));
-}</script></body></html>
+}</script><script>{const a=document.getElementById('tg'),n=document.getElementById('tgnote');
+if(!/Mac/.test(navigator.platform)||navigator.maxTouchPoints>1){a.hidden=true;a.parentNode.hidden=true;n.textContent='To connect Telegram, open this dashboard on the Mac where Gold Bot\'s messages are set up.'}
+else a.addEventListener('click',()=>{n.textContent='If your browser asks, allow it to open Connect Telegram. If nothing opens, this Mac is not set up for Gold Bot messages.'})}</script>
+</body></html>
